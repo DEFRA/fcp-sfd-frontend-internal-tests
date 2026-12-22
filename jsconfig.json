@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
-    "target": "es2020",
-    "baseUrl": "./",
-    "paths": {
-      "#page-objects/*": ["./test/page-objects/*"],
-      "#components/*": ["./test/components/*"]
-    }
+    "target": "es2022",
+    "baseUrl": "./"
   },
   "exclude": ["node_modules", "build", "docker"]
 }
