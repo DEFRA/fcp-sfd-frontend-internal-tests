@@ -1,5 +1,9 @@
-import { When } from '@cucumber/cucumber'
-import { TEST_SUITE_BASE_URL } from '../helpers/helpers.js'
+import { Given, When } from '@cucumber/cucumber'
+import { TEST_SUITE_BASE_URL, signIn } from '../helpers/helpers.js'
+
+Given('I am signed in', async function () {
+  await signIn(this.page)
+})
 
 When('I request {string}', async function (path) {
   const finalResponse = await this.page.goto(`${TEST_SUITE_BASE_URL}${path}`)
