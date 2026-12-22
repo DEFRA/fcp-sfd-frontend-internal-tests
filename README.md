@@ -40,6 +40,8 @@ ENVIRONMENT=dev npm test      # another environment
 npx cucumber-js --tags '@startPage'
 ```
 
+Scenarios that sign in (`@signIn`) use the Entra test account. Set `ENTRA_USERNAME` and `ENTRA_PASSWORD` in your shell before running them. Never commit the password. On CDP they are secrets on the test suite. Outside Test, the sign-in scenario is skipped if they are not set.
+
 Generate the Allure report with `npm run report` (needs Java).
 
 ### Checks
@@ -55,7 +57,7 @@ The pre-commit hook runs these plus `sfd-id-check`, which blocks real-looking CR
 
 Tests are run from the CDP Portal under Test Suites > `fcp-sfd-frontend-internal-tests`. A new image is built and published when a pull request is merged into `main` (see `.github/workflows/publish.yml`).
 
-On CDP, `entrypoint.sh` runs `npm test`, publishes the Allure report to S3 with `bin/publish-tests.sh` and exits with 1 if any test failed. Set `CDP_PROXY=true` in cdp-app-config when the browser needs to reach sites outside CDP (for example the Entra sign in page).
+On CDP, `entrypoint.sh` runs `npm test`, publishes the Allure report to S3 with `bin/publish-tests.sh` and exits with 1 if any test failed. `CDP_PROXY=true` is set in cdp-app-config so the browser can reach sites outside CDP (for example the Entra sign in page). `ENTRA_USERNAME` and `ENTRA_PASSWORD` are set as secrets in the CDP Portal (Test only so far).
 
 ## Writing tests
 
