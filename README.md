@@ -1,28 +1,19 @@
-fcp-sfd-frontend-internal-tests
+# fcp-sfd-frontend-internal-tests
 
-The template to create a service that runs WDIO tests against an environment.
+Journey tests for [fcp-sfd-frontend-internal](https://github.com/DEFRA/fcp-sfd-frontend-internal), the staff-facing Single Front Door service.
 
-- [Local](#local)
-  - [Requirements](#requirements)
-    - [Node.js](#nodejs)
-  - [Setup](#setup)
-  - [Running local tests](#running-local-tests)
-  - [Debugging local tests](#debugging-local-tests)
-- [Production](#production)
-  - [Debugging tests](#debugging-tests)
+Built with [Cucumber.js](https://github.com/cucumber/cucumber-js) and the [Playwright](https://playwright.dev/) library, with [Allure](https://allurereport.org/) reports. It uses the same stack and conventions as [fcp-sfd-auto-test-suite](https://github.com/DEFRA/fcp-sfd-auto-test-suite), so people can work across both.
+
+- [Local development](#local-development)
+- [Running on CDP](#running-on-cdp)
+- [Writing tests](#writing-tests)
 - [Licence](#licence)
-  - [About the licence](#about-the-licence)
 
-## Local Development
+## Local development
 
 ### Requirements
 
-#### Node.js
-
-Please install [Node.js](http://nodejs.org/) `>= v24` and [npm](https://nodejs.org/) `>= v11`. You will find it
-easier to use the Node Version Manager [nvm](https://github.com/creationix/nvm)
-
-To use the correct version of Node.js for this application, via nvm:
+Node.js `>= v24` and npm `>= v11`. With [nvm](https://github.com/creationix/nvm):
 
 ```bash
 nvm use
@@ -30,67 +21,46 @@ nvm use
 
 ### Setup
 
-Install application dependencies:
-
 ```bash
 npm install
+npx playwright install chromium
 ```
-
-### Running local tests
-
-Start application you are testing on the url specified in `baseUrl` [wdio.local.conf.js](wdio.local.conf.js)
-
-```bash
-npm run test:local
-```
-
-### Debugging local tests
-
-```bash
-npm run test:local:debug
-```
-
-## Production
 
 ### Running the tests
 
-Tests are run from the CDP-Portal under the Test Suites section. Before any changes can be run, a new docker image must be built, this will happen automatically when a pull request is merged into the `main` branch.
-You can check the progress of the build under the actions section of this repository. Builds typically take around 1-2 minutes.
+The tests run against the deployed service. `ENVIRONMENT` picks it and defaults to `test`, which gives `https://fcp-sfd-frontend-internal.test.cdp-int.defra.cloud`.
 
-The results of the test run are made available in the portal.
+```bash
+npm test                      # everything except @knownIssue
+npm run test:smoke            # @smoke only
+ENVIRONMENT=dev npm test      # another environment
+npx cucumber-js --tags '@startPage'
+```
 
-## Requirements of CDP Environment Tests
+Generate the Allure report with `npm run report` (needs Java).
 
-1. Your service builds as a docker container using the `.github/workflows/publish.yml`
-   The workflow tags the docker images allowing the CDP Portal to identify how the container should be run on the platform.
-   It also ensures its published to the correct docker repository.
+### Checks
 
-2. The Dockerfile's entrypoint script should return exit code of 0 if the test suite passes or 1/>0 if it fails
+```bash
+npm run format:check
+npm run lint
+```
 
-3. Test reports should be published to S3 using the script in `./bin/publish-tests.sh`
+The pre-commit hook runs these plus `sfd-id-check`, which blocks real-looking CRNs and SBIs. The same checks run on every pull request.
 
-## Running on GitHub
+## Running on CDP
 
-Alternatively you can run the test suite as a GitHub workflow.
-Test runs on GitHub are not able to connect to the CDP Test environments. Instead, they run the tests agains a version of the services running in docker.
-A docker compose `compose.yml` is included as a starting point, which includes the databases (mongodb, redis) and infrastructure (localstack) pre-setup.
+Tests are run from the CDP Portal under Test Suites > `fcp-sfd-frontend-internal-tests`. A new image is built and published when a pull request is merged into `main` (see `.github/workflows/publish.yml`).
 
-Steps:
+On CDP, `entrypoint.sh` runs `npm test`, publishes the Allure report to S3 with `bin/publish-tests.sh` and exits with 1 if any test failed. Set `CDP_PROXY=true` in cdp-app-config when the browser needs to reach sites outside CDP (for example the Entra sign in page).
 
-1. Edit the compose.yml to include your services.
-2. Modify the scripts in docker/scripts to pre-populate the database, if required and create any localstack resources.
-3. Test the setup locally with `docker compose up` and `npm run test:github`
-4. Set up the workflow trigger in `.github/workflows/journey-tests`.
+## Writing tests
 
-By default, the provided workflow will run when triggered manually from GitHub or when triggered by another workflow.
-
-If you want to use the repository exclusively for running docker composed based test suites consider displaying the publish.yml workflow.
-
-## BrowserStack
-
-Two wdio configuration files are provided to help run the tests using BrowserStack in both a GitHub workflow (`wdio.github.browserstack.conf.js`) and from the CDP Portal (`wdio.browserstack.conf.js`).
-They can be run from npm using the `npm run test:browserstack` (for running via portal) and `npm run test:github:browserstack` (from GitHib runner).
-See the CDP Documentation for more details.
+- Features live in `features/`, step definitions in `tests/steps/`, shared code in `tests/helpers/`.
+- Reuse existing steps before adding new ones. Generic page checks are in `tests/steps/pageAssertions.steps.js`.
+- Check the h1, page title, URL and key links, not just the status code.
+- Never hard-code CRNs, SBIs or names.
+- Tag scenarios by area (for example `@startPage`). `@smoke` marks the quick checks.
 
 ## Licence
 

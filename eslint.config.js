@@ -1,27 +1,25 @@
-import { defineConfig } from 'eslint/config'
 import js from '@eslint/js'
-import globals from 'globals'
+import neostandard from 'neostandard'
 import eslintPluginPrettier from 'eslint-plugin-prettier'
 import eslintConfigPrettier from 'eslint-config-prettier/flat'
-import { configs as wdioConfig } from 'eslint-plugin-wdio'
 
-export default defineConfig([
+export default [
   {
     ignores: ['allure-results/', 'allure-report/', 'docker/']
   },
 
+  // Prettier owns formatting, so neostandard's style rules are left out
+  ...neostandard({ env: ['node', 'jest'], noJsx: true, noStyle: true }),
+
   js.configs.recommended,
 
-  wdioConfig['flat/recommended'],
-
   {
-    files: ['**/*.js'],
+    files: ['**/*.{js,cjs,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
-      sourceType: 'module',
       globals: {
-        ...globals.node,
-        ...globals.mocha
+        before: 'readonly',
+        after: 'readonly'
       }
     },
     plugins: {
@@ -29,10 +27,14 @@ export default defineConfig([
     },
     rules: {
       'prettier/prettier': 'error',
-      'no-console': 'error',
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }]
+      'no-console': 'error'
     }
   },
 
+  {
+    files: ['bin/**/*.js'],
+    rules: { 'no-console': 'off' }
+  },
+
   eslintConfigPrettier
-])
+]

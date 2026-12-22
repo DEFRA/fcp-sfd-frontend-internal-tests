@@ -7,6 +7,7 @@ USER root
 RUN apt-get update -qq \
     && apt-get install -qqy \
     curl \
+    procps \
     zip \
     openjdk-17-jre-headless
 
@@ -18,6 +19,8 @@ WORKDIR /app
 
 COPY . .
 RUN npm install
+# Install Playwright browsers after npm install to ensure version compatibility
+RUN npx playwright install --with-deps chromium
 
 ENTRYPOINT [ "./entrypoint.sh" ]
 
