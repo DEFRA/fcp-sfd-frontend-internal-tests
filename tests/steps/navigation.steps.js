@@ -1,7 +1,9 @@
 import { Given, When } from '@cucumber/cucumber'
-import { TEST_SUITE_BASE_URL, signIn } from '../helpers/helpers.js'
+import { ENVIRONMENT, TEST_SUITE_BASE_URL, signIn } from '../helpers/helpers.js'
 
 Given('I am signed in', async function () {
+  // The Entra test account only exists on Test so far; elsewhere skip rather than fail
+  if (ENVIRONMENT !== 'test' && !process.env.ENTRA_USERNAME) return 'skipped'
   await signIn(this.page)
 })
 

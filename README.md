@@ -40,7 +40,7 @@ ENVIRONMENT=dev npm test      # another environment
 npx cucumber-js --tags '@startPage'
 ```
 
-Scenarios that sign in (`@signIn`) use the Entra test account. Set `ENTRA_USERNAME` and `ENTRA_PASSWORD` in your shell before running them. Never commit the password. On CDP they are secrets on the test suite.
+Scenarios that sign in (`@signIn`) use the Entra test account. Set `ENTRA_USERNAME` and `ENTRA_PASSWORD` in your shell before running them. Never commit the password. On CDP they are secrets on the test suite. Outside Test, the sign-in scenario is skipped if they are not set.
 
 Generate the Allure report with `npm run report` (needs Java).
 

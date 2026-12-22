@@ -20,7 +20,6 @@ async function launchBrowser() {
   if (useCdpProxy) {
     launchOptions.proxy = { server: 'http://localhost:3128' }
     launchOptions.args = [
-      '--ignore-certificate-errors',
       '--disable-background-networking',
       '--dns-prefetch-disable'
     ]
@@ -39,16 +38,18 @@ Before(async function () {
     browser = await launchBrowser()
   }
 
-  this.context = await browser.newContext({ ignoreHTTPSErrors: true })
+  this.context = await browser.newContext()
   this.page = await this.context.newPage()
 })
 
-// Screenshot before the context closes
+// Screenshot before the context closes. Not on Microsoft sign-in pages, which show the account name
 After(async function (scenario) {
   if (scenario.result?.status === Status.FAILED && this.page) {
     try {
-      const screenshot = await this.page.screenshot({ fullPage: true })
-      this.attach(screenshot, 'image/png')
+      if (!this.page.url().startsWith('https://login.microsoftonline.com')) {
+        const screenshot = await this.page.screenshot({ fullPage: true })
+        this.attach(screenshot, 'image/png')
+      }
       this.attach(`URL at failure: ${this.page.url()}`, 'text/plain')
     } catch {
       // Page already closed; the failure itself is still reported
