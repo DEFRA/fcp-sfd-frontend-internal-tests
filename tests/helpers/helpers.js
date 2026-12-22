@@ -13,18 +13,27 @@ export async function signIn(page) {
 
   await page.locator('input[name="loginfmt"]').fill(ENTRA_USERNAME)
   await page.locator('#idSIButton9').click()
-  await page.locator('input[name="passwd"]').fill(ENTRA_PASSWORD)
+  try {
+    await page.locator('input[name="passwd"]').fill(ENTRA_PASSWORD)
+  } catch {
+    // Playwright's error log includes the filled value, so don't pass it on
+    throw new Error('Could not fill the Entra password field')
+  }
   await page.locator('#idSIButton9').click()
 
   // "Stay signed in?" is not always shown
+  const appUrl = `${TEST_SUITE_BASE_URL}/**`
   const staySignedIn = page.locator('#idBtn_Back')
-  const signedIn = page.waitForURL(`${TEST_SUITE_BASE_URL}/**`)
-  await Promise.race([
-    signedIn,
-    staySignedIn
-      .waitFor({ timeout: 15000 })
-      .then(() => staySignedIn.click())
-      .catch(() => {})
-  ])
-  await signedIn
+  const promptShown = staySignedIn.waitFor().then(
+    () => true,
+    () => false
+  )
+  const landed = page.waitForURL(appUrl).then(
+    () => false,
+    () => false
+  )
+  if (await Promise.race([promptShown, landed])) {
+    await staySignedIn.click()
+  }
+  await page.waitForURL(appUrl)
 }
