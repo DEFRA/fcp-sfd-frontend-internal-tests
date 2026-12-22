@@ -23,8 +23,11 @@ nvm use
 
 ```bash
 npm install
+npm run setup:husky
 npx playwright install chromium
 ```
+
+`.npmrc` sets `ignore-scripts=true`, so `npm install` does not set up the pre-commit hook. `npm run setup:husky` does.
 
 ### Running the tests
 

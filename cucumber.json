@@ -1,7 +1,10 @@
 {
   "default": {
     "require": ["tests/steps/**/*.js", "features/support/hooks.js"],
-    "format": ["progress", "allure-cucumberjs/reporter"],
+    "format": [
+      "progress",
+      ["allure-cucumberjs/reporter", "reports/allure-cucumberjs.txt"]
+    ],
     "publishQuiet": true,
     "parallel": 2,
     "retry": 1

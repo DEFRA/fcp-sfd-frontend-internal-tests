@@ -21,11 +21,12 @@ Then('the page URL should end with {string}', async function (path) {
   await expect(this.page).toHaveURL(new RegExp(`${escapeRegExp(path)}$`))
 })
 
-// Matches a link (or a link styled as a button) by its visible text
+// Matches a visible link by its exact text. Not getByRole('link'): GOV.UK start buttons are <a role="button">
 Then('the {string} link should point to {string}', async function (name, href) {
-  const link = this.page
-    .locator('a')
-    .filter({ hasText: new RegExp(`^\\s*${escapeRegExp(name)}`) })
-    .first()
+  const link = this.page.locator('a').filter({
+    hasText: new RegExp(`^\\s*${escapeRegExp(name)}\\s*$`),
+    visible: true
+  })
+  await expect(link).toBeVisible()
   await expect(link).toHaveAttribute('href', href)
 })

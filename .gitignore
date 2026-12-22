@@ -19,3 +19,4 @@ FAILED
 *.log
 log/
 .env
+reports/
